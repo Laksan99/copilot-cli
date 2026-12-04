@@ -121,6 +121,26 @@ Launch `copilot` in a folder that contains code you want to work with.
 
 By default, `copilot` utilizes Claude Sonnet 4.5. Run the `/model` slash command to choose from other available models, including Claude Sonnet 4 and GPT-5.
 
+### Container image
+
+The Copilot CLI is also available as a container image that runs the CLI as a headless server for Copilot SDK clients. Images are published to `ghcr.io/github/copilot-cli` for `linux/amd64` and `linux/arm64`. This image is for connecting SDK clients to a server, not for interactive terminal use.
+
+Client apps use `COPILOT_CONNECTION_TOKEN` to connect to the Copilot server. Sessions use a separate GitHub token to access GitHub Copilot. To start the server, generate a random connection token:
+
+```bash
+export COPILOT_CONNECTION_TOKEN="$(openssl rand -hex 32)"
+docker run --rm \
+  -p 127.0.0.1:4321:4321 \
+  -e COPILOT_CONNECTION_TOKEN \
+  ghcr.io/github/copilot-cli:latest
+```
+
+On Windows, use the [PowerShell example](./container/README.md#quick-start).
+
+For a local trial, set `COPILOT_CONNECTION_TOKEN_GENERATE=true` to print a generated connection token at startup. On [Kubernetes](./container/README.md#running-on-kubernetes), set `COPILOT_CONNECTION_TOKEN` from a Secret.
+
+For GitHub authentication, your backend can pass each user's GitHub token when it creates or resumes an SDK session. To use one default identity instead, export `COPILOT_GITHUB_TOKEN` and add `-e COPILOT_GITHUB_TOKEN` before the image name. See the [container image guide](./container/README.md) for SDK examples, multi-user deployment, and release tags.
+
 ### Experimental Mode
 
 Experimental mode enables access to new features that are still in development. You can activate experimental mode by:
